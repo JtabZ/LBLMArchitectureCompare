@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tableau LBLM – Centralized vs Distributed Licensing Architecture</title>
+  <style>
+    :root{--bg:#0b1220;--card:#121a2b;--text:#e6eefc;--muted:#a9b5d1;--accent:#6bb1ff;--accent2:#a0f0b7;--warn:#ffcf6e;--vio:#e7a6ff}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0b1220,#0f1730);color:var(--text);font:16px/1.45 system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    header{padding:28px 20px 10px;text-align:center}
+    h1{margin:0 0 6px;font-size:26px;letter-spacing:.3px}
+    p.subtitle{margin:0;color:var(--muted)}
+    .wrap{max-width:1200px;margin:20px auto 36px;padding:0 18px;display:grid;gap:22px}
+    @media(min-width:980px){.wrap{grid-template-columns:1fr 1fr}}
+    .card{background:linear-gradient(180deg,#121a2b,#0f1729);border:1px solid #1f2a43;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.35);padding:18px}
+    .card h2{margin:4px 0 12px;font-size:18px;font-weight:600}
+    .legend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+    .pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 10px;background:#0c1427;border:1px solid #233153;color:var(--muted);font-size:12px}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .d-client{background:#6bb1ff}.d-hub{background:#a0f0b7}.d-cloud{background:#86f1ff}.d-atr{background:#ffcf6e}.d-content{background:#e7a6ff}.d-idp{background:#ffd1f3}
+    svg{width:100%;height:auto}
+    .note{margin:10px 0 0;color:var(--muted);font-size:13px}
+    footer{max-width:1200px;margin:8px auto 40px;color:var(--muted);font-size:12px;padding:0 18px}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;background:#0c1427;border:1px solid #223150;padding:.1rem .35rem;border-radius:6px;color:#b8c7e6}
+    .proscons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+    .pc{background:#0c1427;border:1px solid #233153;border-radius:12px;padding:10px}
+    .pc h3{margin:0 0 6px;font-size:14px;color:#cfe1ff}
+    .pc ul{margin:0;padding-left:18px;color:#bcd0f3;font-size:13px}
+    .compare{max-width:1200px;margin:0 auto 36px;padding:0 18px}
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    th,td{padding:10px 12px;text-align:left}
+    thead th{font-size:13px;color:#cfe1ff}
+    tbody tr{background:#101a2f;border:1px solid #1f2a43}
+    tbody td{font-size:13px;color:#dfe8ff}
+    .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #2a3a60;background:#0c1427;color:#bcd0f3}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tableau LBLM – Centralized vs Distributed Licensing</h1>
+    <p class="subtitle">Comparison of a single "Licensing Hub" for Creator activation vs spreading LBLM across multiple Tableau Servers</p>
+  </header>
+
+  <section class="wrap">
+    <!-- Option A: Centralized Licensing Hub -->
+    <article class="card">
+      <h2>A) Centralized LBLM – Single “Licensing Hub”</h2>
+      <div class="legend">
+        <span class="pill"><span class="dot d-client"></span> Desktop / Prep Clients</span>
+        <span class="pill"><span class="dot d-hub"></span> Licensing Hub (Tableau Server or Cloud site)</span>
+        <span class="pill"><span class="dot d-idp"></span> Enterprise SSO / IdP</span>
+        <span class="pill"><span class="dot d-atr"></span> Tableau ATR Service</span>
+        <span class="pill"><span class="dot d-content"></span> Production Content Servers / Sites</span>
+      </div>
+      <svg viewBox="0 0 880 520" role="img" aria-label="Centralized LBLM licensing hub diagram">
+        <!-- Clients -->
+        <g>
+          <rect x="24" y="70" rx="12" ry="12" width="180" height="90" fill="#0c1427" stroke="#244069"/>
+          <text x="114" y="115" fill="#cfe1ff" text-anchor="middle" font-size="14">Tableau Desktop / Prep</text>
+          <circle cx="38" cy="84" r="8" fill="#6bb1ff"/>
+        </g>
+        <!-- Licensing Hub -->
+        <g>
+          <rect x="300" y="60" rx="14" ry="14" width="250" height="110" fill="#0c1427" stroke="#2b5c4a"/>
+          <text x="425" y="90" fill="#d6ffe6" text-anchor="middle" font-size="14">Licensing Hub</text>
+          <text x="425" y="112" fill="#9fd7b9" text-anchor="middle" font-size="12">(Tableau Server site or Tableau Cloud site)</text>
+          <circle cx="314" cy="74" r="8" fill="#a0f0b7"/>
+          <text x="425" y="134" fill="#9fd7b9" text-anchor="middle" font-size="12">LBLM + Connected Clients enabled</text>
+        </g>
+        <!-- IdP -->
+        <g>
+          <rect x="610" y="55" rx="10" ry="10" width="246" height="70" fill="#0c1427" stroke="#5c3e5a"/>
+          <text x="733" y="95" fill="#ffe2f7" text-anchor="middle" font-size="13">Enterprise SSO / IdP</text>
+          <circle cx="622" cy="67" r="8" fill="#ffd1f3"/>
+        </g>
+        <!-- ATR -->
+        <g>
+          <rect x="610" y="150" rx="10" ry="10" width="246" height="70" fill="#0c1427" stroke="#6a5320"/>
+          <text x="733" y="178" fill="#ffefc4" text-anchor="middle" font-size="13">Tableau ATR Service</text>
+          <text x="733" y="196" fill="#ffefc4" text-anchor="middle" font-size="12">(Hosted, internet)</text>
+          <circle cx="622" cy="162" r="8" fill="#ffcf6e"/>
+        </g>
+        <!-- Content Servers -->
+        <g>
+          <rect x="300" y="250" rx="12" ry="12" width="556" height="140" fill="#0c1427" stroke="#5b3a72"/>
+          <text x="578" y="280" fill="#f3dcff" text-anchor="middle" font-size="14">Production Content Servers / Sites</text>
+          <text x="578" y="300" fill="#f3dcff" text-anchor="middle" font-size="12">(Separate from Licensing Hub)</text>
+          <circle cx="314" cy="264" r="8" fill="#e7a6ff"/>
+
+          <rect x="330" y="310" rx="8" ry="8" width="150" height="60" fill="#151e34" stroke="#744b90"/>
+          <text x="405" y="345" fill="#eecfff" text-anchor="middle" font-size="12">Server/Site A</text>
+
+          <rect x="496" y="310" rx="8" ry="8" width="150" height="60" fill="#151e34" stroke="#744b90"/>
+          <text x="571" y="345" fill="#eecfff" text-anchor="middle" font-size="12">Server/Site B</text>
+
+          <rect x="662" y="310" rx="8" ry="8" width="170" height="60" fill="#151e34" stroke="#744b90"/>
+          <text x="747" y="345" fill="#eecfff" text-anchor="middle" font-size="12">Tableau Cloud Prod Site</text>
+        </g>
+        <!-- Arrows -->
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6bb1ff"/>
+          </marker>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#a0f0b7"/>
+          </marker>
+          <marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffcf6e"/>
+          </marker>
+          <marker id="arrow4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#e7a6ff"/>
+          </marker>
+        </defs>
+        <g>
+          <line x1="204" y1="115" x2="300" y2="115" stroke="#6bb1ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <text x="250" y="105" fill="#cfe1ff" font-size="12">Sign in (LBLM)</text>
+        </g>
+        <g>
+          <line x1="550" y1="95" x2="610" y2="95" stroke="#a0f0b7" stroke-width="2" marker-end="url(#arrow2)"/>
+          <text x="580" y="85" fill="#bdebd0" font-size="12">SSO auth</text>
+        </g>
+        <g>
+          <line x1="550" y1="160" x2="610" y2="160" stroke="#ffcf6e" stroke-width="2" marker-end="url(#arrow3)"/>
+          <text x="580" y="150" fill="#ffe9bd" font-size="12">ATR lease</text>
+        </g>
+        <g>
+          <line x1="114" y1="160" x2="114" y2="250" stroke="#e7a6ff" stroke-width="2" marker-end="url(#arrow4)"/>
+          <text x="130" y="210" fill="#f0dcff" font-size="12">Publish / interact</text>
+        </g>
+      </svg>
+      <div class="proscons">
+        <div class="pc">
+          <h3>Pros</h3>
+          <ul>
+            <li>Single place to grant/revoke Creator access</li>
+            <li>Eliminates product-key sprawl on desktops</li>
+            <li>Clear audit of Desktop/Prep usage</li>
+            <li>Works with mixed content environments</li>
+          </ul>
+        </div>
+        <div class="pc">
+          <h3>Cons</h3>
+          <ul>
+            <li>Hub availability is a dependency for lease renewals</li>
+            <li>If self-hosted: extra server to patch/secure</li>
+            <li>License admin separate from content admin</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Use when you want separation of concerns and tight control of who is a Creator, independent of content sites.</p>
+    </article>
+
+    <!-- Option B: Distributed LBLM per Server/Site -->
+    <article class="card">
+      <h2>B) Distributed LBLM – Creators on Each Content Server/Site</h2>
+      <div class="legend">
+        <span class="pill"><span class="dot d-client"></span> Desktop / Prep Clients</span>
+        <span class="pill"><span class="dot d-content"></span> Content Servers/Sites (each acts as LBLM authority)</span>
+        <span class="pill"><span class="dot d-idp"></span> Enterprise SSO / IdP</span>
+        <span class="pill"><span class="dot d-atr"></span> Tableau ATR Service</span>
+      </div>
+      <svg viewBox="0 0 880 560" role="img" aria-label="Distributed LBLM across multiple servers diagram">
+        <!-- Clients -->
+        <g>
+          <rect x="24" y="30" rx="12" ry="12" width="180" height="90" fill="#0c1427" stroke="#244069"/>
+          <text x="114" y="75" fill="#cfe1ff" text-anchor="middle" font-size="14">Tableau Desktop / Prep</text>
+          <circle cx="38" cy="44" r="8" fill="#6bb1ff"/>
+        </g>
+        <!-- Three Servers acting as their own licensing site -->
+        <g>
+          <rect x="300" y="20" rx="12" ry="12" width="556" height="210" fill="#0c1427" stroke="#5b3a72"/>
+          <text x="578" y="45" fill="#f3dcff" text-anchor="middle" font-size="14">Content Servers / Sites (LBLM enabled per site)</text>
+          <circle cx="314" cy="34" r="8" fill="#e7a6ff"/>
+
+          <rect x="320" y="70" rx="8" ry="8" width="150" height="60" fill="#151e34" stroke="#744b90"/>
+          <text x="395" y="94" fill="#eecfff" text-anchor="middle" font-size="12">Server/Site A</text>
+          <text x="395" y="112" fill="#bda9ce" text-anchor="middle" font-size="11">Creators assigned here</text>
+
+          <rect x="490" y="70" rx="8" ry="8" width="150" height="60" fill="#151e34" stroke="#744b90"/>
+          <text x="565" y="94" fill="#eecfff" text-anchor="middle" font-size="12">Server/Site B</text>
+          <text x="565" y="112" fill="#bda9ce" text-anchor="middle" font-size="11">Creators assigned here</text>
+
+          <rect x="660" y="70" rx="8" ry="8" width="170" height="60" fill="#151e34" stroke="#744b90"/>
+          <text x="745" y="94" fill="#eecfff" text-anchor="middle" font-size="12">Tableau Cloud – Site C</text>
+          <text x="745" y="112" fill="#bda9ce" text-anchor="middle" font-size="11">Creators assigned here</text>
+        </g>
+        <!-- IdP -->
+        <g>
+          <rect x="300" y="260" rx="10" ry="10" width="250" height="70" fill="#0c1427" stroke="#5c3e5a"/>
+          <text x="425" y="300" fill="#ffe2f7" text-anchor="middle" font-size="13">Enterprise SSO / IdP</text>
+          <circle cx="312" cy="272" r="8" fill="#ffd1f3"/>
+        </g>
+        <!-- ATR -->
+        <g>
+          <rect x="606" y="260" rx="10" ry="10" width="250" height="70" fill="#0c1427" stroke="#6a5320"/>
+          <text x="731" y="288" fill="#ffefc4" text-anchor="middle" font-size="13">Tableau ATR Service</text>
+          <text x="731" y="306" fill="#ffefc4" text-anchor="middle" font-size="12">(Hosted, internet)</text>
+          <circle cx="618" cy="272" r="8" fill="#ffcf6e"/>
+        </g>
+        <!-- Arrows: Client -> each Server for LBLM -->
+        <defs>
+          <marker id="d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6bb1ff"/>
+          </marker>
+          <marker id="d2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#e7a6ff"/>
+          </marker>
+          <marker id="d3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffd1f3"/>
+          </marker>
+          <marker id="d4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffcf6e"/>
+          </marker>
+        </defs>
+        <g>
+          <line x1="204" y1="75" x2="320" y2="90" stroke="#6bb1ff" stroke-width="2.5" marker-end="url(#d1)"/>
+          <line x1="204" y1="75" x2="490" y2="90" stroke="#6bb1ff" stroke-width="2.5" marker-end="url(#d1)"/>
+          <line x1="204" y1="75" x2="660" y2="90" stroke="#6bb1ff" stroke-width="2.5" marker-end="url(#d1)"/>
+          <text x="270" y="66" fill="#cfe1ff" font-size="12">Sign in (LBLM) to assigned site</text>
+        </g>
+        <!-- Each content site talks to IdP and ATR -->
+        <g>
+          <line x1="395" y1="130" x2="425" y2="260" stroke="#ffd1f3" stroke-width="2" marker-end="url(#d3)"/>
+          <line x1="565" y1="130" x2="425" y2="260" stroke="#ffd1f3" stroke-width="2" marker-end="url(#d3)"/>
+          <line x1="745" y1="130" x2="425" y2="260" stroke="#ffd1f3" stroke-width="2" marker-end="url(#d3)"/>
+          <text x="460" y="200" fill="#ffe2f7" font-size="12">SSO auth per site</text>
+        </g>
+        <g>
+          <line x1="395" y1="130" x2="731" y2="260" stroke="#ffcf6e" stroke-width="2" marker-end="url(#d4)"/>
+          <line x1="565" y1="130" x2="731" y2="260" stroke="#ffcf6e" stroke-width="2" marker-end="url(#d4)"/>
+          <line x1="745" y1="130" x2="731" y2="260" stroke="#ffcf6e" stroke-width="2" marker-end="url(#d4)"/>
+          <text x="620" y="200" fill="#ffefc4" font-size="12">ATR leases per site</text>
+        </g>
+        <!-- Client publishes to same site they license from (typical) -->
+        <g>
+          <line x1="114" y1="120" x2="320" y2="100" stroke="#e7a6ff" stroke-width="2" marker-end="url(#d2)"/>
+          <line x1="114" y1="120" x2="490" y2="100" stroke="#e7a6ff" stroke-width="2" marker-end="url(#d2)"/>
+          <line x1="114" y1="120" x2="660" y2="100" stroke="#e7a6ff" stroke-width="2" marker-end="url(#d2)"/>
+          <text x="250" y="140" fill="#f0dcff" font-size="12">Publish / interact on that site</text>
+        </g>
+      </svg>
+      <div class="proscons">
+        <div class="pc">
+          <h3>Pros</h3>
+          <ul>
+            <li>No central dependency; each site can renew leases</li>
+            <li>Licensing aligns tightly with business unit ownership</li>
+            <li>Least-privilege by site (Creators only where needed)</li>
+          </ul>
+        </div>
+        <div class="pc">
+          <h3>Cons</h3>
+          <ul>
+            <li>Seat management fragmented across sites</li>
+            <li>Harder to reclaim dormant Creator licenses globally</li>
+            <li>Inconsistent SSO/Connected Clients settings can break renewals</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Use when business units operate independently and you want licensing autonomy per server/site.</p>
+    </article>
+  </section>
+
+  <!-- Quick comparison table -->
+  <div class="compare">
+    <table>
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Centralized Hub</th>
+          <th>Distributed per Server/Site</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Admin overhead</td>
+          <td>Low – one place to manage Creators</td>
+          <td>Higher – multiple places to manage</td>
+        </tr>
+        <tr>
+          <td>Availability dependency</td>
+          <td>Hub must be reachable for renewals</td>
+          <td>Each site independent; more resilient</td>
+        </tr>
+        <tr>
+          <td>Governance model</td>
+          <td>Central IT / platform team</td>
+          <td>Decentralized BU ownership</td>
+        </tr>
+        <tr>
+          <td>License reclamation</td>
+          <td>Easy – single usage view</td>
+          <td>Harder – aggregate across sites</td>
+        </tr>
+        <tr>
+          <td>Network paths</td>
+          <td>Clients → Hub; Hub → ATR/IdP</td>
+          <td>Clients → Each site; Each site → ATR/IdP</td>
+        </tr>
+        <tr>
+          <td>Fit</td>
+          <td><span class="tag">Shared platform</span> <span class="tag">Centralized ops</span></td>
+          <td><span class="tag">BU autonomy</span> <span class="tag">Multi-org</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <p><strong>Tip:</strong> Export this page to PDF for a one-pager diagram, or press <span class="kbd">⌘/Ctrl</span> + <span class="kbd">P</span> and save as PDF. Want custom labels (your actual site names, IdP, or groups)? Tell me and I’ll slot them in.</p>
+  </footer>
+</body>
+</html>
